@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Desk</title>
+    <link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Karla:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+      /* colors. night ones are further down */
+      :root {
+        --wall: #cfdcd5;
+        --paper: #fffdf4;
+        --ink: #23303d;
+        --faded: #5d6b75;
+        --pen: #2f55a4;
+        --wax: #c8455a;
+        --wax2: #a83248;
+        --line: #b9d0e8;
+      }
+
+      body.night {
+        --wall: #1b2233;
+        --paper: #2a3348;
+        --ink: #ece8da;
+        --faded: #a9b0c0;
+        --pen: #9dbbff;
+        --line: #44506e;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--wall);
+        color: var(--ink);
+        font-family: Karla, Arial, sans-serif;
+        min-height: 100vh;
+        padding: 24px;
+        transition: background 0.5s;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 1100px;
+        margin: 0 auto 28px;
+        gap: 12px;
+      }
+
+      h1,
+      h2 {
+        font-family: "Gochi Hand", cursive;
+        font-weight: normal;
+      }
+
+      h1 {
+        font-size: 46px;
+        line-height: 1;
+      }
+
+      h2 {
+        font-size: 30px;
+        margin-bottom: 12px;
+      }
+
+      #dateLine {
+        color: var(--faded);
+        margin-top: 4px;
+      }
+
+      button {
+        font: inherit;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        border-radius: 9px 12px 8px 11px; /* wobbly on purpose */
+        padding: 8px 13px;
+        cursor: pointer;
+      }
+
+      button:hover {
+        transform: rotate(-1.5deg);
+      }
+
+      button:active {
+        transform: translateY(2px);
+      }
+
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible {
+        outline: 3px dashed var(--pen);
+        outline-offset: 2px;
+      }
+
+      button.on {
+        background: var(--ink);
+        color: var(--paper);
+      }
+
+      .desk {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr 1.1fr;
+        gap: 26px;
+        max-width: 1100px;
+        margin: 0 auto;
+        align-items: start;
+      }
+
+      /* the todo paper */
+      .paper {
+        background: var(--paper);
+        padding: 22px 18px;
+        transform: rotate(-0.6deg);
+        box-shadow: 4px 5px 0 rgba(20, 30, 40, 0.18);
+        position: relative;
+      }
+
+      .paper::before {
+        /* tape */
+        content: "";
+        position: absolute;
+        width: 90px;
+        height: 24px;
+        background: rgba(235, 215, 140, 0.7);
+        top: -11px;
+        left: 38%;
+        transform: rotate(3deg);
+      }
+
+      .add-row {
+        display: flex;
+        gap: 8px;
+      }
+
+      input[type="text"] {
+        flex: 1;
+        min-width: 0; /* without this the add button falls off on my phone */
+        font: inherit;
+        color: var(--ink);
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid var(--ink);
+        padding: 6px 2px;
+      }
+
+      .filters {
+        display: flex;
+        gap: 6px;
+        margin: 14px 0 6px;
+      }
+
+      .filters button {
+        font-size: 13px;
+        padding: 3px 9px;
+      }
+
+      #todo_list {
+        list-style: none;
+      }
+
+      #todo_list li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      #todo_list li span {
+        flex: 1;
+        overflow-wrap: anywhere;
+      }
+
+      #todo_list li.finished span {
+        text-decoration: line-through;
+        text-decoration-thickness: 2px;
+        color: var(--faded);
+      }
+
+      #todo_list input {
+        width: 19px;
+        height: 19px;
+        accent-color: var(--pen);
+      }
+
+      .del {
+        border: none;
+        background: none;
+        color: var(--faded);
+        padding: 2px 8px;
+      }
+
+      #emptyMsg {
+        color: var(--faded);
+        padding: 18px 0;
+        text-align: center;
+      }
+
+      .bottom-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 14px;
+        font-size: 14px;
+        color: var(--faded);
+        gap: 8px;
+      }
+
+      .bottom-row button {
+        font-size: 12px;
+        padding: 4px 8px;
+      }
+
+      /* candle!! */
+      .timer_box {
+        text-align: center;
+      }
+
+      .candle-area {
+        height: 230px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+      }
+
+      .candle {
+        width: 68px;
+        height: 160px; /* js changes this */
+        background: linear-gradient(90deg, var(--wax), #e0697c 40%, var(--wax2));
+        border-radius: 12px 12px 3px 3px;
+        position: relative;
+        transition: height 1s linear;
+      }
+
+      .wick {
+        position: absolute;
+        width: 4px;
+        height: 14px;
+        background: #222;
+        left: 32px;
+        top: -12px;
+      }
+
+      .flame {
+        position: absolute;
+        width: 26px;
+        height: 40px;
+        left: 21px;
+        top: -48px;
+        background: radial-gradient(circle at 50% 75%, #fff 10%, #ffd84a 40%, #ff7a1a 75%);
+        border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+        transform-origin: bottom center;
+        opacity: 0;
+      }
+
+      .lit .flame {
+        opacity: 1;
+        animation: flicker 0.7s infinite alternate;
+        box-shadow: 0 0 45px 18px rgba(255, 170, 50, 0.45);
+      }
+
+      @keyframes flicker {
+        0%   { transform: scale(1) rotate(-3deg); }
+        40%  { transform: scale(0.92, 1.08) rotate(2deg); }
+        100% { transform: scale(1.05, 0.95) rotate(-1deg); }
+      }
+
+      .drip {
+        position: absolute;
+        top: 0;
+        width: 11px;
+        border-radius: 0 0 8px 8px;
+        background: #e0697c;
+      }
+
+      .d1 { left: 9px; height: 34px; }
+      .d2 { right: 8px; height: 19px; }
+
+      .holder {
+        width: 130px;
+        height: 16px;
+        margin: 0 auto;
+        background: #b08d3c;
+        border-radius: 4px 4px 40px 40px;
+      }
+
+      #timeText {
+        font-family: "Gochi Hand", cursive;
+        font-size: 62px;
+        margin-top: 6px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      #timerMsg {
+        color: var(--faded);
+        min-height: 22px;
+      }
+
+      .presets,
+      .controls {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      #startBtn {
+        background: #ffd84a;
+        color: #23303d;
+        font-size: 18px;
+      }
+
+      .streak {
+        margin-top: 16px;
+        font-size: 14px;
+      }
+
+      /* notes */
+      .tabs {
+        display: flex;
+        gap: 4px;
+        padding-left: 10px;
+      }
+
+      .tabs button {
+        border-radius: 10px 10px 0 0;
+        border-bottom: none;
+        font-size: 13px;
+      }
+
+      .note-paper {
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        padding: 10px 12px 10px 38px;
+        position: relative;
+      }
+
+      .note-paper::before {
+        content: "";
+        position: absolute;
+        left: 28px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #e58a95;
+      }
+
+      textarea {
+        width: 100%;
+        height: 360px;
+        resize: vertical;
+        border: none;
+        font: inherit;
+        color: var(--ink);
+        line-height: 28px;
+        /* lines have to match line-height or text floats weird */
+        background: repeating-linear-gradient(transparent 0 27px, var(--line) 27px 28px);
+        background-attachment: local;
+      }
+
+      #toast {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%) translateY(120px);
+        background: var(--ink);
+        color: var(--paper);
+        padding: 12px 18px;
+        border-radius: 8px;
+        transition: transform 0.3s;
+        visibility: hidden;
+        max-width: 90%;
+      }
+
+      #toast.show {
+        visibility: visible;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .bit {
+        position: fixed;
+        width: 8px;
+        height: 12px;
+        pointer-events: none;
+        transition: transform 0.8s ease-out, opacity 0.8s;
+      }
+
+      footer {
+        text-align: center;
+        margin-top: 40px;
+        color: var(--faded);
+        font-size: 14px;
+      }
+
+      kbd {
+        border: 1px solid var(--faded);
+        padding: 0 5px;
+        border-radius: 3px;
+      }
+
+      @media (max-width: 880px) {
+        .desk {
+          grid-template-columns: 1fr;
+          max-width: 460px;
+        }
+
+        body {
+          padding: 16px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .lit .flame { animation: none; }
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <header>
+      <div>
+        <h1 id="hello">hey</h1>
+        <p id="dateLine"></p>
+      </div>
+      <button id="lampBtn" type="button">lamp off</button>
+    </header>
+
+    <main class="desk">
+
+      <section class="paper todo_box">
+        <h2>to do</h2>
+        <div class="add-row">
+          <input type="text" id="todoInput" placeholder="new task" maxlength="80">
+          <button id="addBtn" type="button">add</button>
+        </div>
+        <div class="filters">
+          <button type="button" class="filt on" data-f="all">all</button>
+          <button type="button" class="filt" data-f="left">not yet</button>
+          <button type="button" class="filt" data-f="done">done</button>
+        </div>
+        <ul id="todo_list"></ul>
+        <p id="emptyMsg">no tasks yet</p>
+        <div class="bottom-row">
+          <span id="count_txt"></span>
+          <button type="button" id="clearDone">clear done</button>
+        </div>
+      </section>
+
+      <section class="timer_box">
+        <h2>candle timer</h2>
+        <div class="candle-area">
+          <div class="candle" id="candle">
+            <div class="flame" id="flame"></div>
+            <div class="wick"></div>
+            <div class="drip d1"></div>
+            <div class="drip d2"></div>
+          </div>
+        </div>
+        <div class="holder"></div>
+        <div id="timeText">25:00</div>
+        <p id="timerMsg">light it and get to work</p>
+
+        <div class="presets">
+          <button type="button" class="preset" data-min="5">5 min</button>
+          <button type="button" class="preset on" data-min="25">25 min</button>
+          <button type="button" class="preset" data-min="50">50 min</button>
+        </div>
+        <div class="controls">
+          <button type="button" id="startBtn">light it</button>
+          <button type="button" id="resetBtn">new candle</button>
+        </div>
+        <p class="streak">burned today: <b id="burned">0</b></p>
+      </section>
+
+      <section class="notes-box">
+        <div class="tabs" id="tabs"></div> <!-- filled by js -->
+        <div class="note-paper" id="notePaper">
+          <textarea id="noteArea" placeholder="notes"></textarea>
+        </div>
+        <div class="bottom-row">
+          <span id="saveStatus">autosaves</span>
+          <span id="wordCount">0 words</span>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast"></div>
+    <footer>press <kbd>/</kbd> to jump to the list</footer>
+
+    <script>
+      // my desk thing
+
+      var todoInput = document.getElementById("todoInput");
+      var list = document.getElementById("todo_list");
+      const noteArea = document.getElementById('noteArea');
+      const startBtn = document.getElementById("startBtn");
+      let candle = document.getElementById("candle");
+
+      let todos = load("desk_todos", []);
+      let notes = load("desk_notes", ["", "", ""]);
+      let currentNote = 0;
+      let filter_mode = "all";
+      var tab_names = ["random", "ideas", "later"];
+
+      // if the saved stuff is broken just start over
+      function load(key, fallback) {
+        try {
+          let thing = localStorage.getItem(key);
+          if (thing === null) return fallback;
+          return JSON.parse(thing);
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function save(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {
+          showToast("couldn't save, browser said no");
+        }
+      }
+
+      /* ---- greeting ---- */
+
+      function sayHi() {
+        let now = new Date();
+        let h = now.getHours();
+        let msg = "good evening";
+        if (h < 5) msg = "go to bed";
+        else if (h < 12) msg = "morning";
+        else if (h < 18) msg = "good afternoon";
+        document.getElementById("hello").textContent = msg;
+        document.getElementById("dateLine").textContent =
+          now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+      }
+      sayHi();
+      setInterval(sayHi, 60000);
+
+      /* ---- lamp (theme) ---- */
+
+      var lampBtn = document.getElementById("lampBtn");
+
+      function setLamp(isNight) {
+        document.body.classList.toggle("night", isNight);
+        lampBtn.textContent = isNight ? "lamp on" : "lamp off";
+      }
+
+      setLamp(load("desk_night", false));
+
+      lampBtn.onclick = function () {
+        let night = !document.body.classList.contains("night");
+        setLamp(night);
+        save("desk_night", night);
+      };
+
+      /* ---- todos ---- */
+
+      function drawTodos() {
+        list.innerHTML = "";
+        let shown = 0;
+
+        for (let i = 0; i < todos.length; i++) {
+          let t = todos[i];
+          if (filter_mode == "left" && t.done) continue;
+          if (filter_mode == "done" && !t.done) continue;
+          shown++;
+
+          let li = document.createElement("li");
+          if (t.done) li.className = "finished";
+
+          let box = document.createElement("input");
+          box.type = "checkbox";
+          box.checked = t.done;
+          box.setAttribute("aria-label", t.text);
+          box.onchange = function (ev) {
+            t.done = box.checked;
+            if (t.done) {
+              let r = ev.target.getBoundingClientRect();
+              confetti(r.left, r.top, 14);
+            }
+            save("desk_todos", todos);
+            drawTodos();
+          };
+
+          // textContent so typing <b> doesnt do weird things
+          let txt = document.createElement("span");
+          txt.textContent = t.text;
+          txt.title = "double click to fix typos";
+          txt.ondblclick = function () {
+            let changed = prompt("change it to:", t.text);
+            if (changed && changed.trim() !== "") {
+              t.text = changed.trim();
+              save("desk_todos", todos);
+              drawTodos();
+            }
+          };
+
+          let x = document.createElement("button");
+          x.className = "del";
+          x.textContent = "x";
+          x.setAttribute("aria-label", "delete " + t.text);
+          x.onclick = function () {
+            todos.splice(todos.indexOf(t), 1);
+            save("desk_todos", todos);
+            drawTodos();
+          };
+
+          li.appendChild(box);
+          li.appendChild(txt);
+          li.appendChild(x);
+          list.appendChild(li);
+        }
+
+        let leftover = todos.filter(t => !t.done).length;
+        document.getElementById("count_txt").textContent = leftover + " left";
+
+        let empty = document.getElementById("emptyMsg");
+        empty.style.display = shown === 0 ? "block" : "none";
+        if (todos.length > 0 && leftover === 0) empty.textContent = "all done!! go outside";
+        else empty.textContent = "no tasks yet";
+      }
+
+      function addTodo() {
+        var v = todoInput.value.trim();
+        if (v == "") return;
+        todos.push({ text: v, done: false });
+        todoInput.value = "";
+        // otherwise you add something on the "done" tab and it vanishes
+        if (filter_mode === "done") setFilter("all");
+        save("desk_todos", todos);
+        drawTodos();
+      }
+
+      function setFilter(f) {
+        filter_mode = f;
+        document.querySelectorAll(".filt").forEach(function (b) {
+          b.classList.toggle("on", b.dataset.f === f);
+        });
+      }
+
+      document.getElementById("addBtn").onclick = addTodo;
+
+      todoInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") addTodo();
+      });
+
+      document.querySelectorAll(".filt").forEach(function (btn) {
+        btn.onclick = function () {
+          setFilter(btn.dataset.f);
+          drawTodos();
+        };
+      });
+
+      document.getElementById("clearDone").onclick = function () {
+        let before = todos.length;
+        todos = todos.filter(function (t) { return !t.done; });
+        if (before === todos.length) {
+          showToast("nothing to throw out yet");
+          return;
+        }
+        save("desk_todos", todos);
+        drawTodos();
+      };
+
+      /* ---- notes ---- */
+
+      let typingTimer;
+      const statusEl = document.getElementById("saveStatus");
+
+      function drawTabs() {
+        let tabs = document.getElementById("tabs");
+        tabs.innerHTML = "";
+        tab_names.forEach(function (name, i) {
+          let b = document.createElement("button");
+          b.type = "button";
+          b.textContent = name;
+          if (i === currentNote) b.className = "on";
+          b.onclick = function () {
+            currentNote = i;
+            noteArea.value = notes[i];
+            countWords();
+            drawTabs();
+          };
+          tabs.appendChild(b);
+        });
+      }
+
+      function countWords() {
+        let words = noteArea.value.trim().split(/\s+/);
+        let n = noteArea.value.trim() === "" ? 0 : words.length;
+        document.getElementById("wordCount").textContent = n + (n === 1 ? " word" : " words");
+      }
+
+      noteArea.addEventListener("input", function () {
+        notes[currentNote] = noteArea.value;
+        save("desk_notes", notes);
+        countWords();
+        statusEl.textContent = "saving...";
+        clearTimeout(typingTimer);
+        // it already saved, this is just so it feels like something happened
+        typingTimer = setTimeout(function () {
+          statusEl.textContent = "saved";
+        }, 500);
+      });
+
+      /* ---- candle timer ---- */
+
+      var total = 25 * 60;
+      var secondsLeft = total;
+      let endTime = 0;
+      let ticker = null;
+      const FULL_HEIGHT = 160;
+      let tmp_height = 0; // not using this anymore i think
+
+      function today() {
+        return new Date().toDateString();
+      }
+
+      function showBurned() {
+        let b = load("desk_burned", { day: today(), n: 0 });
+        document.getElementById("burned").textContent = b.day === today() ? b.n : 0;
+      }
+
+      function drawTimer() {
+        let m = Math.floor(secondsLeft / 60);
+        let s = secondsLeft % 60;
+        let text = m + ":" + String(s).padStart(2, "0");
+        document.getElementById("timeText").textContent = text;
+        // never fully 0 or the flame sits in the holder and looks dumb
+        candle.style.height = (22 + (FULL_HEIGHT - 22) * (secondsLeft / total)) + "px";
+        document.title = ticker ? text + " - my desk" : "my desk";
+      }
+
+      function stopTicking() {
+        clearInterval(ticker);
+        ticker = null;
+        candle.classList.remove("lit");
+      }
+
+      function tick() {
+        // use the clock, background tabs make setInterval lazy
+        secondsLeft = Math.max(0, Math.round((endTime - Date.now()) / 1000));
+        if (secondsLeft === 0) finished();
+        else drawTimer();
+      }
+
+      function finished() {
+        stopTicking();
+        drawTimer();
+        startBtn.textContent = "light it";
+        document.getElementById("timerMsg").textContent = "done. stretch or something";
+        let b = load("desk_burned", { day: today(), n: 0 });
+        if (b.day !== today()) b = { day: today(), n: 0 };
+        b.n++;
+        save("desk_burned", b);
+        showBurned();
+        showToast("candle burned out, nice work");
+        confetti(window.innerWidth / 2, window.innerHeight / 2, 50);
+        beep();
+      }
+
+      startBtn.onclick = function () {
+        let msg = document.getElementById("timerMsg");
+        if (ticker) {
+          tick();
+          if (!ticker) return;
+          stopTicking();
+          startBtn.textContent = "light it";
+          msg.textContent = "blown out. paused";
+        } else {
+          if (secondsLeft === 0) secondsLeft = total;
+          endTime = Date.now() + secondsLeft * 1000;
+          ticker = setInterval(tick, 250);
+          candle.classList.add("lit");
+          startBtn.textContent = "blow it out";
+          msg.textContent = "burning. no phone.";
+        }
+        drawTimer();
+      };
+
+      function newCandle() {
+        stopTicking();
+        secondsLeft = total;
+        startBtn.textContent = "light it";
+        document.getElementById("timerMsg").textContent = "light it and get to work";
+        drawTimer();
+      }
+
+      document.getElementById("resetBtn").onclick = newCandle;
+
+      document.querySelectorAll(".preset").forEach(function (p) {
+        p.onclick = function () {
+          document.querySelector(".preset.on").classList.remove("on");
+          p.classList.add("on");
+          total = Number(p.dataset.min) * 60;
+          newCandle();
+        };
+      });
+
+      // 3 little beeps. copied the idea from somewhere, works
+      function beep() {
+        try {
+          let ctx = new (window.AudioContext || window.webkitAudioContext)();
+          for (let i = 0; i < 3; i++) {
+            let o = ctx.createOscillator();
+            let g = ctx.createGain();
+            o.frequency.value = 660 + i * 110;
+            g.gain.value = 0.08;
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start(ctx.currentTime + i * 0.25);
+            o.stop(ctx.currentTime + i * 0.25 + 0.15);
+          }
+        } catch (e) {
+          // no sound oh well
+        }
+      }
+
+      /* ---- fun bits ---- */
+
+      function confetti(x, y, howMany) {
+        let colors = ["#ffd84a", "#c8455a", "#2f55a4", "#3f9d6b"];
+        for (let i = 0; i < howMany; i++) {
+          let bit = document.createElement("div");
+          bit.className = "bit";
+          bit.style.left = x + "px";
+          bit.style.top = y + "px";
+          bit.style.background = colors[i % colors.length];
+          document.body.appendChild(bit);
+
+          let dx = (Math.random() - 0.5) * 240;
+          let dy = (Math.random() - 0.7) * 200;
+          // needs the tiny wait or it just teleports
+          setTimeout(function () {
+            bit.style.transform = "translate(" + dx + "px," + dy + "px) rotate(" + dx * 3 + "deg)";
+            bit.style.opacity = 0;
+          }, 20);
+          setTimeout(function () { bit.remove(); }, 900);
+        }
+      }
+
+      let toast_timeout;
+      function showToast(words) {
+        let el = document.getElementById("toast");
+        el.textContent = words;
+        el.classList.add("show");
+        clearTimeout(toast_timeout);
+        toast_timeout = setTimeout(function () {
+          el.classList.remove("show");
+        }, 2600);
+      }
+
+      // slash jumps to the todo box
+      document.addEventListener("keydown", function (e) {
+        let tag = document.activeElement.tagName;
+        if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") {
+          e.preventDefault();
+          todoInput.focus();
+        }
+      });
+
+      // start everything
+      noteArea.value = notes[0];
+      drawTabs();
+      countWords();
+      drawTodos();
+      drawTimer();
+      showBurned();
+
+    </script>
+  </body>
+</html>
