@@ -1,0 +1,414 @@
+/* colors. night ones are further down */
+:root {
+    --wall: #cfdcd5;
+      --paper: #fffdf4;
+        --ink: #23303d;
+          --faded: #5d6b75;
+            --pen: #2f55a4;
+              --wax: #c8455a;
+                --wax2: #a83248;
+                  --line: #b9d0e8;
+}
+
+body.night {
+    --wall: #1b2233;
+      --paper: #2a3348;
+        --ink: #ece8da;
+          --faded: #a9b0c0;
+            --pen: #9dbbff;
+              --line: #44506e;
+}
+
+* {
+    box-sizing: border-box;
+      margin: 0;
+        padding: 0;
+}
+
+body {
+    background: var(--wall);
+      color: var(--ink);
+        font-family: Karla, Arial, sans-serif;
+          min-height: 100vh;
+            padding: 24px;
+              transition: background 0.5s;
+}
+
+header {
+    display: flex;
+      justify-content: space-between;
+        align-items: center;
+          max-width: 1100px;
+            margin: 0 auto 28px;
+              gap: 12px;
+}
+
+h1,
+h2 {
+    font-family: "Gochi Hand", cursive;
+      font-weight: normal;
+}
+
+h1 {
+    font-size: 46px;
+      line-height: 1;
+}
+
+h2 {
+    font-size: 30px;
+      margin-bottom: 12px;
+}
+
+#dateLine {
+    color: var(--faded);
+      margin-top: 4px;
+}
+
+button {
+    font: inherit;
+      font-weight: 700;
+        color: var(--ink);
+          background: var(--paper);
+            border: 2px solid var(--ink);
+              border-radius: 9px 12px 8px 11px; /* wobbly on purpose */
+                padding: 8px 13px;
+                  cursor: pointer;
+}
+
+button:hover {
+    transform: rotate(-1.5deg);
+}
+
+button:active {
+    transform: translateY(2px);
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+    outline: 3px dashed var(--pen);
+      outline-offset: 2px;
+}
+
+button.on {
+    background: var(--ink);
+      color: var(--paper);
+}
+
+.desk {
+    display: grid;
+      grid-template-columns: 1.1fr 0.9fr 1.1fr;
+        gap: 26px;
+          max-width: 1100px;
+            margin: 0 auto;
+              align-items: start;
+}
+
+/* the todo paper */
+.paper {
+    background: var(--paper);
+      padding: 22px 18px;
+        transform: rotate(-0.6deg);
+          box-shadow: 4px 5px 0 rgba(20, 30, 40, 0.18);
+            position: relative;
+}
+
+.paper::before {
+    /* tape */
+      content: "";
+        position: absolute;
+          width: 90px;
+            height: 24px;
+              background: rgba(235, 215, 140, 0.7);
+                top: -11px;
+                  left: 38%;
+                    transform: rotate(3deg);
+}
+
+.add-row {
+    display: flex;
+      gap: 8px;
+}
+
+input[type="text"] {
+    flex: 1;
+      min-width: 0; /* without this the add button falls off on my phone */
+        font: inherit;
+          color: var(--ink);
+            background: transparent;
+              border: none;
+                border-bottom: 2px solid var(--ink);
+                  padding: 6px 2px;
+}
+
+.filters {
+    display: flex;
+      gap: 6px;
+        margin: 14px 0 6px;
+}
+
+.filters button {
+    font-size: 13px;
+      padding: 3px 9px;
+}
+
+#todo_list {
+    list-style: none;
+}
+
+#todo_list li {
+    display: flex;
+      align-items: center;
+        gap: 10px;
+          padding: 9px 0;
+            border-bottom: 1px solid var(--line);
+}
+
+#todo_list li span {
+    flex: 1;
+      overflow-wrap: anywhere;
+}
+
+#todo_list li.finished span {
+    text-decoration: line-through;
+      text-decoration-thickness: 2px;
+        color: var(--faded);
+}
+
+#todo_list input {
+    width: 19px;
+      height: 19px;
+        accent-color: var(--pen);
+}
+
+.del {
+    border: none;
+      background: none;
+        color: var(--faded);
+          padding: 2px 8px;
+}
+
+#emptyMsg {
+    color: var(--faded);
+      padding: 18px 0;
+        text-align: center;
+}
+
+.bottom-row {
+    display: flex;
+      justify-content: space-between;
+        align-items: center;
+          margin-top: 14px;
+            font-size: 14px;
+              color: var(--faded);
+                gap: 8px;
+}
+
+.bottom-row button {
+    font-size: 12px;
+      padding: 4px 8px;
+}
+
+/* candle!! */
+.timer_box {
+    text-align: center;
+}
+
+.candle-area {
+    height: 230px;
+      display: flex;
+        justify-content: center;
+          align-items: flex-end;
+}
+
+.candle {
+    width: 68px;
+      height: 160px; /* js changes this */
+        background: linear-gradient(90deg, var(--wax), #e0697c 40%, var(--wax2));
+          border-radius: 12px 12px 3px 3px;
+            position: relative;
+              transition: height 1s linear;
+}
+
+.wick {
+    position: absolute;
+      width: 4px;
+        height: 14px;
+          background: #222;
+            left: 32px;
+              top: -12px;
+}
+
+.flame {
+    position: absolute;
+      width: 26px;
+        height: 40px;
+          left: 21px;
+            top: -48px;
+              background: radial-gradient(circle at 50% 75%, #fff 10%, #ffd84a 40%, #ff7a1a 75%);
+                border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+                  transform-origin: bottom center;
+                    opacity: 0;
+}
+
+.lit .flame {
+    opacity: 1;
+      animation: flicker 0.7s infinite alternate;
+        box-shadow: 0 0 45px 18px rgba(255, 170, 50, 0.45);
+}
+
+@keyframes flicker {
+    0%   { transform: scale(1) rotate(-3deg); }
+      40%  { transform: scale(0.92, 1.08) rotate(2deg); }
+        100% { transform: scale(1.05, 0.95) rotate(-1deg); }
+}
+
+.drip {
+    position: absolute;
+      top: 0;
+        width: 11px;
+          border-radius: 0 0 8px 8px;
+            background: #e0697c;
+}
+
+.d1 { left: 9px; height: 34px; }
+.d2 { right: 8px; height: 19px; }
+
+.holder {
+    width: 130px;
+      height: 16px;
+        margin: 0 auto;
+          background: #b08d3c;
+            border-radius: 4px 4px 40px 40px;
+}
+
+#timeText {
+    font-family: "Gochi Hand", cursive;
+      font-size: 62px;
+        margin-top: 6px;
+          font-variant-numeric: tabular-nums;
+}
+
+#timerMsg {
+    color: var(--faded);
+      min-height: 22px;
+}
+
+.presets,
+.controls {
+    display: flex;
+      justify-content: center;
+        flex-wrap: wrap;
+          gap: 8px;
+            margin-top: 12px;
+}
+
+#startBtn {
+    background: #ffd84a;
+      color: #23303d;
+        font-size: 18px;
+}
+
+.streak {
+    margin-top: 16px;
+      font-size: 14px;
+}
+
+/* notes */
+.tabs {
+    display: flex;
+      gap: 4px;
+        padding-left: 10px;
+}
+
+.tabs button {
+    border-radius: 10px 10px 0 0;
+      border-bottom: none;
+        font-size: 13px;
+}
+
+.note-paper {
+    background: var(--paper);
+      border: 2px solid var(--ink);
+        padding: 10px 12px 10px 38px;
+          position: relative;
+}
+
+.note-paper::before {
+    content: "";
+      position: absolute;
+        left: 28px;
+          top: 0;
+            bottom: 0;
+              width: 2px;
+                background: #e58a95;
+}
+
+textarea {
+    width: 100%;
+      height: 360px;
+        resize: vertical;
+          border: none;
+            font: inherit;
+              color: var(--ink);
+                line-height: 28px;
+                  /* lines have to match line-height or text floats weird */
+                    background: repeating-linear-gradient(transparent 0 27px, var(--line) 27px 28px);
+                      background-attachment: local;
+}
+
+#toast {
+    position: fixed;
+      bottom: 20px;
+        left: 50%;
+          transform: translateX(-50%) translateY(120px);
+            background: var(--ink);
+              color: var(--paper);
+                padding: 12px 18px;
+                  border-radius: 8px;
+                    transition: transform 0.3s;
+                      visibility: hidden;
+                        max-width: 90%;
+}
+
+#toast.show {
+    visibility: visible;
+      transform: translateX(-50%) translateY(0);
+}
+
+.bit {
+    position: fixed;
+      width: 8px;
+        height: 12px;
+          pointer-events: none;
+            transition: transform 0.8s ease-out, opacity 0.8s;
+}
+
+footer {
+    text-align: center;
+      margin-top: 40px;
+        color: var(--faded);
+          font-size: 14px;
+}
+
+kbd {
+    border: 1px solid var(--faded);
+      padding: 0 5px;
+        border-radius: 3px;
+}
+
+@media (max-width: 880px) {
+    .desk {
+          grid-template-columns: 1fr;
+              max-width: 460px;
+    }
+
+      body {
+            padding: 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .lit .flame { animation: none; }
+          * { transition: none !important; }
+    }
